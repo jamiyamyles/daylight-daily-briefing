@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>Daylight — Your daily briefing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --theme-color: #C5E1A5;
+      --theme-ink: #36513A;
+    }
+    html[data-mode="dark"] {
+      color-scheme: dark;
+      --dark-page: #131a15;
+      --dark-surface: #1b241e;
+      --dark-soft: #222d25;
+      --dark-text: #edf3ee;
+      --dark-muted: #aab8aa;
+      --dark-border: #354338;
+    }
+    body { font-family: "DM Sans", sans-serif; }
+    h1, h2, h3, .font-display { font-family: "Manrope", sans-serif; }
+    .grain { background-image: radial-gradient(#17251b0c .7px, transparent .7px); background-size: 7px 7px; }
+    .hero-banner { background-color: var(--theme-color); color: var(--theme-ink); }
+    .hero-subtle { color: var(--theme-ink); opacity: .78; }
+    .hero-orbit { border-color: var(--theme-ink); opacity: .14; }
+    .feed-mode[aria-pressed="true"] { border-color: var(--theme-color); background-color: var(--theme-color); color: var(--theme-ink); }
+    .topic-check:checked + span { background: var(--theme-color); border-color: var(--theme-ink); color: var(--theme-ink); }
+    .topic-check:checked + span .check-mark { opacity: 1; }
+    .theme-option:focus-within .theme-preview { outline: 2px solid var(--theme-ink); outline-offset: 2px; }
+    .theme-check:checked + .theme-preview { border-color: var(--theme-ink); box-shadow: 0 0 0 2px var(--theme-ink); }
+    .event-date { font-variant-numeric: tabular-nums; }
+    .appearance-button[aria-pressed="true"] { background: var(--theme-color); color: var(--theme-ink); }
+    html[data-mode="dark"] body { background-color: var(--dark-page) !important; color: var(--dark-text); }
+    html[data-mode="dark"] header,
+    html[data-mode="dark"] footer { background-color: var(--dark-surface); border-color: var(--dark-border); }
+    html[data-mode="dark"] [class~="bg-white"],
+    html[data-mode="dark"] [class*="bg-[#"] { background-color: var(--dark-surface) !important; }
+    html[data-mode="dark"] body[class] { background-color: var(--dark-page) !important; }
+    html[data-mode="dark"] [class*="border-[#"] { border-color: var(--dark-border) !important; }
+    html[data-mode="dark"] [class*="text-[#"] { color: var(--dark-muted) !important; }
+    html[data-mode="dark"] h1,
+    html[data-mode="dark"] h2,
+    html[data-mode="dark"] h3 { color: var(--dark-text) !important; }
+    html[data-mode="dark"] .brand-mark { background-color: #244b34; color: #e4f0dc; }
+    html[data-mode="dark"] .hero-banner { background-color: #202c24; color: var(--dark-text); }
+    html[data-mode="dark"] .hero-subtle { color: #c5d1c6; }
+    html[data-mode="dark"] .feed-mode[aria-pressed="false"] { border-color: #ffffff40; background-color: #ffffff1a; color: var(--dark-text); }
+    html[data-mode="dark"] .topic-check:checked + span { background-color: var(--theme-color); color: var(--theme-ink); }
+    html[data-mode="dark"] input[type="text"] { border-color: var(--dark-border) !important; background-color: var(--dark-page) !important; color: var(--dark-text) !important; }
+    html[data-mode="dark"] input::placeholder { color: #839184 !important; }
+    html[data-mode="dark"] .load-error { border-color: #74433c; background-color: #352320; color: #ffd3c9; }
+    html[data-mode="dark"] .empty-state { border-color: var(--dark-border); background-color: var(--dark-surface); }
+    html[data-embed="true"] body { min-height: 0; }
+    html[data-embed="true"] header,
+    html[data-embed="true"] footer,
+    html[data-embed="true"] aside { display: none; }
+    html[data-embed="true"] main { max-width: none; padding: .75rem; }
+    html[data-embed="true"] .hero-banner { margin-bottom: .75rem; border-radius: 1rem; padding: 1.25rem; }
+    html[data-embed="true"] .hero-banner h1 { font-size: 1.65rem; line-height: 1.2; }
+    html[data-embed="true"] .hero-orbit { display: none; }
+    html[data-embed="true"] .hero-banner > div:last-child { position: relative; inset: auto; margin-top: .75rem; }
+    html[data-embed="true"] main > .grid { display: block; }
+    html[data-embed="true"] #feed { max-height: 440px; overflow-y: auto; padding-right: .25rem; }
+    html[data-embed="true"] #feed article { padding: 1rem; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f6f7f4] text-[#202820]">
+  <header class="border-b border-[#e6e9e2] bg-[#fbfcfa]">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+      <a class="flex items-center gap-2.5" href="#" aria-label="Daylight home">
+        <span class="brand-mark grid h-9 w-9 place-items-center rounded-xl bg-[#244b34] text-[#e4f0dc]">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/></svg>
+        </span>
+        <span class="font-display text-lg font-extrabold tracking-tight">daylight<span class="text-[#86a17f]">.</span></span>
+      </a>
+      <div class="flex items-center gap-2 text-xs font-medium text-[#788176] sm:gap-3 sm:text-sm">
+        <span class="hidden rounded-full bg-[#eef2eb] px-3 py-1.5 sm:inline-flex sm:items-center sm:gap-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#6b9369]"></span>
+          Your calm corner of the internet
+        </span>
+        <span id="today-label" class="whitespace-nowrap"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-5 pb-16 pt-9 sm:px-8 sm:pt-12">
+    <section class="hero-banner relative mb-8 overflow-hidden rounded-[1.75rem] px-6 py-8 sm:px-10 sm:py-10">
+      <div class="grain absolute inset-0 opacity-15" aria-hidden="true"></div>
+      <div class="hero-orbit absolute -right-10 -top-24 h-72 w-72 rounded-full border sm:right-12" aria-hidden="true"></div>
+      <div class="hero-orbit absolute -right-2 -top-16 h-56 w-56 rounded-full border sm:right-20" aria-hidden="true"></div>
+      <div class="relative max-w-2xl">
+        <p class="hero-subtle mb-3 text-xs font-bold uppercase tracking-[.2em]">A little more in the know</p>
+        <h1 class="font-display text-3xl font-bold leading-tight tracking-[-.04em] sm:text-5xl">Good morning.<br>Here’s what’s happening.</h1>
+        <div class="hero-subtle mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span id="update-count">Your daily briefing</span>
+          <span class="opacity-50" aria-hidden="true">·</span>
+          <span id="last-updated">Updated just now</span>
+        </div>
+      </div>
+      <div class="relative mt-7 flex flex-wrap gap-2 sm:absolute sm:bottom-10 sm:right-10 sm:mt-0">
+        <button id="for-you-button" class="feed-mode rounded-full border border-transparent px-4 py-2 text-sm font-bold transition hover:opacity-85" type="button" aria-pressed="true">For You</button>
+        <button id="all-updates-button" class="feed-mode rounded-full border border-[#202820]/20 bg-white/35 px-4 py-2 text-sm font-semibold text-[#202820] transition hover:bg-white/55" type="button" aria-pressed="false">All Updates</button>
+      </div>
+    </section>
+
+    <div class="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_330px]">
+      <section aria-labelledby="feed-heading">
+        <div class="mb-5 flex items-end justify-between gap-4">
+          <div>
+            <p class="mb-1 text-xs font-bold uppercase tracking-[.16em] text-[#8a9387]">Your briefing</p>
+            <h2 id="feed-heading" class="font-display text-2xl font-extrabold tracking-tight">For you</h2>
+          </div>
+          <span id="result-count" class="pb-1 text-sm text-[#818a7e]"></span>
+        </div>
+        <div id="feed" class="space-y-4" aria-live="polite">
+          <div class="rounded-2xl border border-[#e6e9e2] bg-white p-6 text-sm text-[#697367]">Loading your briefing…</div>
+        </div>
+        <div id="load-error" class="load-error mt-4 hidden rounded-2xl border border-[#f0c7bf] bg-[#fff4f1] p-5 text-sm text-[#8d4135]" role="alert"></div>
+      </section>
+
+      <aside class="space-y-4">
+        <section class="rounded-2xl border border-[#e4e8e0] bg-white p-5 shadow-[0_6px_24px_rgba(29,48,31,.035)] sm:p-6" aria-labelledby="personalize-heading">
+          <div class="mb-5 flex items-start justify-between gap-3">
+            <div>
+              <p class="mb-1 text-[11px] font-bold uppercase tracking-[.16em] text-[#879183]">Make it yours</p>
+              <h2 id="personalize-heading" class="font-display text-xl font-extrabold tracking-tight">Personalize feed</h2>
+            </div>
+            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#f0f4ed] text-[#42684a]" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 7h10M18 7h2M4 17h2m4 0h10M14 4v6M8 14v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+          </div>
+          <p class="mb-4 text-sm leading-6 text-[#717a6f]">Pick the things you care about. We’ll bring the good stuff to you.</p>
+          <fieldset class="mb-5">
+            <legend class="mb-2.5 text-xs font-bold text-[#525e51]">APPEARANCE</legend>
+            <div class="grid grid-cols-2 gap-2 rounded-xl bg-[#f1f4ef] p-1">
+              <button id="bright-mode-button" class="appearance-button rounded-lg px-3 py-2 text-sm font-semibold text-[#586257] transition" type="button" aria-pressed="true">☀ Bright</button>
+              <button id="dark-mode-button" class="appearance-button rounded-lg px-3 py-2 text-sm font-semibold text-[#586257] transition" type="button" aria-pressed="false">☾ Dark</button>
+            </div>
+          </fieldset>
+          <fieldset class="mb-5">
+            <legend class="mb-2.5 text-xs font-bold text-[#525e51]">ACCENT COLOR</legend>
+            <div id="theme-options" class="grid grid-cols-4 gap-2"></div>
+          </fieldset>
+          <fieldset>
+            <legend class="mb-2.5 text-xs font-bold text-[#525e51]">YOUR TOPICS</legend>
+            <p class="mb-2.5 text-xs leading-5 text-[#92998f]">Use the arrows to set their order in your For You feed.</p>
+            <div id="topic-options" class="space-y-2"></div>
+          </fieldset>
+          <div class="my-5 border-t border-[#edf0eb]"></div>
+          <label for="keywords" class="mb-2 block text-xs font-bold text-[#525e51]">CUSTOM KEYWORDS</label>
+          <input id="keywords" type="text" placeholder="e.g. climate, design, startups" autocomplete="off" class="w-full rounded-xl border border-[#e2e7df] bg-[#fbfcfa] px-3.5 py-3 text-sm text-[#29332a] outline-none transition placeholder:text-[#a3aaa0] focus:border-[#8aa88a] focus:ring-4 focus:ring-[#e8f1e7]">
+          <p class="mt-2 text-xs leading-5 text-[#92998f]">Separate keywords with commas. We’ll look for them in titles, summaries, and tags.</p>
+          <div class="mt-5 flex items-center justify-between gap-3">
+            <span id="saved-status" class="text-xs text-[#8a9387]" aria-live="polite">Preferences save automatically</span>
+            <button id="reset-button" type="button" class="rounded-lg px-2 py-1.5 text-xs font-semibold text-[#617260] transition hover:bg-[#f1f4ef] hover:text-[#244b34]">Reset</button>
+          </div>
+        </section>
+        <div class="rounded-2xl bg-[#eaf0e6] p-5">
+          <div class="flex gap-3">
+            <span class="mt-0.5 text-[#6b8c65]" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3 14.8 9.2 21 12l-6.2 2.8L12 21l-2.8-6.2L3 12l6.2-2.8L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            </span>
+            <p class="text-sm leading-6 text-[#50644e]"><strong class="font-bold text-[#36513a]">A better kind of catch-up.</strong> Curated news and events, minus the noise.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer class="border-t border-[#e6e9e2] bg-[#fbfcfa]">
+    <div class="mx-auto flex max-w-7xl flex-col gap-1 px-5 py-5 text-xs text-[#879083] sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <span>Made for curious people. Take what’s useful, leave the rest.</span>
+      <span>Daylight Daily · Your feed, your pace</span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const isEmbed = new URLSearchParams(window.location.search).get("widget") === "1";
+      document.documentElement.dataset.embed = String(isEmbed);
+      const STORAGE_KEY = "daylight-feed-preferences";
+      const TOPICS = ["AI News", "Gen Z & Culture", "Tech", "Policy", "Local Events"];
+      const TOPIC_LABELS = { "AI News": "AI in 5" };
+      const THEMES = {
+        pink: { label: "Pink", color: "#FFB6C1", ink: "#713E49" },
+        yellow: { label: "Yellow", color: "#F8DE7E", ink: "#66520C" },
+        lavender: { label: "Lavender", color: "#D8BFD8", ink: "#5B4764" },
+        green: { label: "Green", color: "#C5E1A5", ink: "#36513A" }
+      };
+      const topicIcons = {
+        "AI News": "✳",
+        "Gen Z & Culture": "◎",
+        "Tech": "⌘",
+        "Policy": "§",
+        "Local Events": "⌖"
+      };
+      const defaultPreferences = { topics: [...TOPICS], topicOrder: [...TOPICS], keywords: "", theme: "green", mode: "bright" };
+      const topicOptions = document.getElementById("topic-options");
+      const themeOptions = document.getElementById("theme-options");
+      const feed = document.getElementById("feed");
+      const errorBox = document.getElementById("load-error");
+      const keywordInput = document.getElementById("keywords");
+      const resultCount = document.getElementById("result-count");
+      const status = document.getElementById("saved-status");
+      let updates = [];
+      let mode = "for-you";
+      let preferences = readPreferences();
+
+      document.getElementById("today-label").textContent = new Intl.DateTimeFormat(undefined, {
+        weekday: "short", month: "short", day: "numeric"
+      }).format(new Date());
+      keywordInput.value = preferences.keywords;
+      applyTheme(preferences.theme);
+      applyMode(preferences.mode);
+      renderThemeOptions();
+      renderTopicOptions();
+
+      function readPreferences() {
+        try {
+          const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (!stored || typeof stored !== "object") return { ...defaultPreferences, topics: [...TOPICS], topicOrder: [...TOPICS] };
+          return {
+            topics: Array.isArray(stored.topics) ? stored.topics.filter(topic => TOPICS.includes(topic)) : [...TOPICS],
+            topicOrder: normalizeTopicOrder(stored.topicOrder),
+            keywords: typeof stored.keywords === "string" ? stored.keywords : "",
+            theme: Object.prototype.hasOwnProperty.call(THEMES, stored.theme) ? stored.theme : defaultPreferences.theme,
+            mode: stored.mode === "dark" ? "dark" : "bright"
+          };
+        } catch (error) {
+          console.warn("Could not read saved feed preferences.", error);
+          return { ...defaultPreferences, topics: [...TOPICS], topicOrder: [...TOPICS] };
+        }
+      }
+
+      function normalizeTopicOrder(order) {
+        const validTopics = Array.isArray(order) ? order.filter(topic => TOPICS.includes(topic)) : [];
+        return [...new Set([...validTopics, ...TOPICS])];
+      }
+
+      function applyTheme(themeName) {
+        const theme = THEMES[themeName] || THEMES[defaultPreferences.theme];
+        document.documentElement.style.setProperty("--theme-color", theme.color);
+        document.documentElement.style.setProperty("--theme-ink", theme.ink);
+      }
+
+      function applyMode(modeName) {
+        const modeValue = modeName === "dark" ? "dark" : "bright";
+        document.documentElement.dataset.mode = modeValue;
+        document.getElementById("bright-mode-button").setAttribute("aria-pressed", String(modeValue === "bright"));
+        document.getElementById("dark-mode-button").setAttribute("aria-pressed", String(modeValue === "dark"));
+      }
+
+      function renderThemeOptions() {
+        themeOptions.innerHTML = Object.entries(THEMES).map(([name, theme]) => {
+          const checked = preferences.theme === name ? "checked" : "";
+          return `<label class="theme-option cursor-pointer text-center">
+            <input class="theme-check sr-only" type="radio" name="theme" value="${name}" ${checked} aria-label="${theme.label}">
+            <span class="theme-preview flex flex-col items-center rounded-xl border border-[#e9ede7] px-1.5 py-2 transition hover:border-[#cbd8c8]">
+              <span class="mb-1.5 h-7 w-7 rounded-full border border-black/10" style="background-color:${theme.color}" aria-hidden="true"></span>
+              <span class="text-[11px] font-semibold text-[#586257]">${theme.label}</span>
+            </span>
+          </label>`;
+        }).join("");
+        themeOptions.querySelectorAll("input").forEach(input => {
+          input.addEventListener("change", () => {
+            preferences.theme = input.value;
+            applyTheme(preferences.theme);
+            savePreferences();
+          });
+        });
+      }
+
+      function savePreferences() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
+          status.textContent = "Saved just now";
+        } catch (error) {
+          status.textContent = "Could not save preferences";
+          console.error("Could not save feed preferences.", error);
+        }
+        renderFeed();
+      }
+
+      function renderTopicOptions() {
+        topicOptions.innerHTML = preferences.topicOrder.map((topic, index) => {
+          const checked = preferences.topics.includes(topic) ? "checked" : "";
+          const label = TOPIC_LABELS[topic] || topic;
+          return `<div class="flex items-center gap-1.5">
+            <label class="block min-w-0 flex-1 cursor-pointer">
+              <input class="topic-check sr-only" type="checkbox" value="${topic}" ${checked} aria-label="Include ${label}">
+              <span class="flex items-center justify-between rounded-xl border border-[#e9ede7] px-3.5 py-2.5 text-sm font-medium text-[#586257] transition hover:border-[#cbd8c8]">
+                <span class="flex items-center gap-2.5"><span class="w-5 text-center text-[#799274]" aria-hidden="true">${topicIcons[topic]}</span>${label}</span>
+                <svg class="check-mark h-4 w-4 opacity-0 transition" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </label>
+            <div class="flex shrink-0 gap-1" role="group" aria-label="Reorder ${label}">
+              <button class="topic-move rounded-lg px-2 py-2 text-sm font-bold text-[#617260] transition hover:bg-[#f1f4ef] disabled:cursor-not-allowed disabled:opacity-30" type="button" data-topic="${topic}" data-move="up" aria-label="Move ${label} up" ${index === 0 ? "disabled" : ""}>↑</button>
+              <button class="topic-move rounded-lg px-2 py-2 text-sm font-bold text-[#617260] transition hover:bg-[#f1f4ef] disabled:cursor-not-allowed disabled:opacity-30" type="button" data-topic="${topic}" data-move="down" aria-label="Move ${label} down" ${index === preferences.topicOrder.length - 1 ? "disabled" : ""}>↓</button>
+            </div>
+          </div>`;
+        }).join("");
+        topicOptions.querySelectorAll("input").forEach(input => {
+          input.addEventListener("change", () => {
+            preferences.topics = [...topicOptions.querySelectorAll("input:checked")].map(item => item.value);
+            savePreferences();
+          });
+        });
+        topicOptions.querySelectorAll(".topic-move").forEach(button => {
+          button.addEventListener("click", () => {
+            const topic = button.dataset.topic;
+            const direction = button.dataset.move;
+            const index = preferences.topicOrder.indexOf(topic);
+            const nextIndex = index + (direction === "up" ? -1 : 1);
+            if (index < 0 || nextIndex < 0 || nextIndex >= preferences.topicOrder.length) return;
+            [preferences.topicOrder[index], preferences.topicOrder[nextIndex]] =
+              [preferences.topicOrder[nextIndex], preferences.topicOrder[index]];
+            renderTopicOptions();
+            savePreferences();
+            topicOptions.querySelector(`[data-topic="${topic}"][data-move="${direction}"]`)?.focus();
+          });
+        });
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[character]);
+      }
+
+      function safeUrl(value) {
+        try {
+          const url = new URL(value, window.location.href);
+          return ["http:", "https:"].includes(url.protocol) ? url.href : "#";
+        } catch {
+          return "#";
+        }
+      }
+
+      function formatDate(value) {
+        const date = new Date(`${value}T12:00:00`);
+        return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(undefined, {
+          month: "short", day: "numeric"
+        }).format(date);
+      }
+
+      function matchesPreferences(item) {
+        const topicMatch = preferences.topics.includes(item.category);
+        const words = preferences.keywords.split(",").map(word => word.trim().toLowerCase()).filter(Boolean);
+        const searchable = [item.title, item.source, item.category, TOPIC_LABELS[item.category], item.summary, item.location, ...(item.tags || [])]
+          .filter(Boolean).join(" ").toLowerCase();
+        return topicMatch || words.some(word => searchable.includes(word));
+      }
+
+      function cardMarkup(item) {
+        const event = item.type === "event";
+        const summary = item.summary || (event ? `Join your community at ${item.location}.` : "");
+        const tags = (item.tags || []).slice(0, 3).map(tag =>
+          `<span class="rounded-full bg-[#f1f4ef] px-2.5 py-1 text-[11px] font-semibold text-[#6d796a]">${escapeHtml(tag)}</span>`
+        ).join("");
+        const meta = event
+          ? `<span class="event-date">${escapeHtml(formatDate(item.date))}</span><span class="text-[#c0c6bd]">·</span><span>${escapeHtml(item.location)}</span>`
+          : `<span>${escapeHtml(item.source)}</span><span class="text-[#c0c6bd]">·</span><span>${escapeHtml(item.readTime || "Briefing")}</span>`;
+        const action = event ? "Event details" : "Read story";
+        return `<article class="group rounded-2xl border border-[#e6e9e2] bg-white p-5 shadow-[0_5px_20px_rgba(29,48,31,.025)] transition hover:-translate-y-0.5 hover:border-[#d3dfd1] hover:shadow-[0_12px_30px_rgba(29,48,31,.07)] sm:p-6">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-full ${event ? "bg-[#f3eee4] text-[#867148]" : "bg-[#edf3eb] text-[#52704e]"} px-2.5 py-1 text-[11px] font-bold">${escapeHtml(TOPIC_LABELS[item.category] || item.category)}</span>
+              ${event ? `<span class="text-[11px] font-semibold uppercase tracking-wide text-[#9b8150]">Event</span>` : ""}
+            </div>
+            <span class="flex items-center gap-1.5 text-xs text-[#899187]">${meta}</span>
+          </div>
+          <h3 class="font-display text-lg font-bold leading-snug tracking-[-.02em] text-[#29352a] sm:text-xl">${escapeHtml(item.title)}</h3>
+          <p class="mt-2.5 text-sm leading-6 text-[#6d766b]">${escapeHtml(summary)}</p>
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#f0f2ee] pt-4">
+            <div class="flex flex-wrap gap-1.5">${tags}</div>
+            <a href="${escapeHtml(safeUrl(item.url))}" target="_blank" rel="noopener noreferrer" class="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold text-[#426749] transition group-hover:text-[#244b34]">
+              ${action}
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.3 8h9.4m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </article>`;
+      }
+
+      function renderFeed() {
+        if (!updates.length) return;
+        let visible = mode === "all" ? [...updates] : updates.filter(matchesPreferences);
+        if (mode === "for-you") {
+          const priority = new Map(preferences.topicOrder.map((topic, index) => [topic, index]));
+          visible.sort((a, b) => (priority.get(a.category) ?? TOPICS.length) - (priority.get(b.category) ?? TOPICS.length));
+          const seenTopics = new Set();
+          visible = visible.filter(item => {
+            if (seenTopics.has(item.category)) return false;
+            seenTopics.add(item.category);
+            return true;
+          });
+        }
+        resultCount.textContent = `${visible.length} ${visible.length === 1 ? "update" : "updates"}`;
+        document.getElementById("feed-heading").textContent = mode === "all" ? "All updates" : "For you";
+        document.getElementById("update-count").textContent = mode === "all"
+          ? `${visible.length} stories & happenings`
+          : `${visible.length} daily picks, one per topic`;
+        feed.innerHTML = visible.length
+          ? visible.map(cardMarkup).join("")
+          : `<div class="empty-state rounded-2xl border border-dashed border-[#d7dfd4] bg-white px-6 py-12 text-center">
+              <span class="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-[#edf3eb] text-xl text-[#668361]" aria-hidden="true">✳</span>
+              <h3 class="font-display text-lg font-bold text-[#344334]">A little quiet in your feed.</h3>
+              <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#7b8578]">Try choosing more topics, adding a keyword, or switch to All Updates to see everything.</p>
+            </div>`;
+      }
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        const forYou = mode === "for-you";
+        document.getElementById("for-you-button").setAttribute("aria-pressed", String(forYou));
+        document.getElementById("all-updates-button").setAttribute("aria-pressed", String(!forYou));
+        renderFeed();
+      }
+
+      document.getElementById("for-you-button").addEventListener("click", () => setMode("for-you"));
+      document.getElementById("all-updates-button").addEventListener("click", () => setMode("all"));
+      document.getElementById("bright-mode-button").addEventListener("click", () => {
+        preferences.mode = "bright";
+        applyMode(preferences.mode);
+        savePreferences();
+      });
+      document.getElementById("dark-mode-button").addEventListener("click", () => {
+        preferences.mode = "dark";
+        applyMode(preferences.mode);
+        savePreferences();
+      });
+      keywordInput.addEventListener("input", () => {
+        preferences.keywords = keywordInput.value;
+        savePreferences();
+      });
+      document.getElementById("reset-button").addEventListener("click", () => {
+        preferences = { ...defaultPreferences, topics: [...TOPICS] };
+        keywordInput.value = "";
+        applyTheme(preferences.theme);
+        applyMode(preferences.mode);
+        renderThemeOptions();
+        renderTopicOptions();
+        savePreferences();
+      });
+
+      fetch("./data.json")
+        .then(response => {
+          if (!response.ok) throw new Error(`Could not load data.json (${response.status}).`);
+          return response.json();
+        })
+        .then(data => {
+          if (!data || !Array.isArray(data.news) || !Array.isArray(data.events)) {
+            throw new Error("data.json must include news and events arrays.");
+          }
+          updates = [
+            ...data.news.map(item => ({ ...item, type: "news" })),
+            ...data.events.map(item => ({ ...item, type: "event" }))
+          ];
+          updates.sort((a, b) => {
+            if (a.type === "event" && b.type === "event") return a.date.localeCompare(b.date);
+            if (a.type === "event") return 1;
+            if (b.type === "event") return -1;
+            return 0;
+          });
+          document.getElementById("last-updated").textContent = data.lastUpdated
+            ? `Updated ${new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(`${data.lastUpdated}T12:00:00`))}`
+            : "Updated just now";
+          renderFeed();
+        })
+        .catch(error => {
+          feed.innerHTML = "";
+          errorBox.textContent = `${error.message} Open this page through a local web server so the browser can read the JSON file.`;
+          errorBox.classList.remove("hidden");
+          console.error("Could not load dashboard data.", error);
+        });
+    })();
+  </script>
+</body>
+</html>
